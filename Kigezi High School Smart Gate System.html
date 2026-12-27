@@ -1,0 +1,3002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kigezi High School — Smart Gate System</title>
+  <style>
+    :root {
+      --forest-dark: #0e2f20;
+      --forest: #174931;
+      --forest-light: #226645;
+      --gold: #d4a017;
+      --gold-light: #f3c64f;
+      --gold-pale: #fdf6e3;
+      --bg: #f1f5f3;
+      --card: #ffffff;
+      --border: #d9e2dc;
+      --text: #16241d;
+      --text-muted: #55695f;
+      --danger: #c62828;
+      --danger-light: #ffebee;
+      --success: #1b7f46;
+      --success-light: #e6f4ec;
+      --warning: #b4690e;
+      --warning-light: #fef4e2;
+      --info: #1565c0;
+      --info-light: #e8f1fc;
+      --shadow: 0 4px 14px rgba(14, 47, 32, 0.08);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Emergency Banner */
+    .emergency-banner {
+      display: none;
+      background: linear-gradient(90deg, #b71c1c, #d32f2f, #b71c1c);
+      color: #fff;
+      padding: 12px 20px;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(183, 28, 28, 0.4);
+      animation: pulse-bg 1.2s infinite alternate;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .emergency-banner.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @keyframes pulse-bg {
+      from { background: #a81515; }
+      to { background: #e53935; }
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--forest-dark) 0%, var(--forest) 100%);
+      color: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(14, 47, 32, 0.18);
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .crest {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--forest-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      border: 2px solid #fff3cf;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-badge.clickable {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .status-badge.clickable:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+    .status-badge.offline {
+      background: rgba(180, 105, 14, 0.9);
+      border-color: var(--gold-light);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    .dot.amber {
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+    }
+    .clock-badge {
+      font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.25);
+      border-color: rgba(212, 160, 23, 0.45);
+      color: var(--gold-light);
+    }
+    .btn-emergency {
+      background: var(--danger);
+      color: #fff;
+      border: 2px solid #ff8a80;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(198, 40, 40, 0.35);
+    }
+    .btn-emergency:hover {
+      background: #a51d1d;
+      transform: translateY(-1px);
+    }
+    .btn-emergency.active {
+      background: #ffffff;
+      color: var(--danger);
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fafcfb;
+    }
+    .card-header h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--forest-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body {
+      padding: 18px;
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stat-card.gold { border-top-color: var(--gold); }
+    .stat-card.info { border-top-color: var(--info); }
+    .stat-card.danger { border-top-color: var(--danger); }
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--forest-dark);
+      line-height: 1.1;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card.gold .stat-value { color: #9a6500; }
+    .stat-card.info .stat-value { color: var(--info); }
+    .stat-card.danger .stat-value { color: var(--danger); }
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--success-light);
+      color: var(--forest);
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .stat-card.gold .stat-icon { background: var(--gold-pale); color: var(--warning); }
+    .stat-card.info .stat-icon { background: var(--info-light); color: var(--info); }
+    .stat-card.danger .stat-icon { background: var(--danger-light); color: var(--danger); }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Visual Gate Simulator */
+    .gates-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .gate-box {
+      background: linear-gradient(180deg, #f8fbf9 0%, #edf3f0 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .gate-box.alarm {
+      animation: alarm-flash 0.35s 4;
+      border-color: var(--danger);
+    }
+    @keyframes alarm-flash {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0); background: #fff5f5; }
+      50% { box-shadow: 0 0 0 5px rgba(198, 40, 40, 0.35); background: #ffebee; }
+    }
+    .gate-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--forest-dark);
+    }
+    .led-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #e2e8e4;
+      color: #3a4a42;
+    }
+    .led-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: all 0.2s ease;
+    }
+    .led-dot.green { background: #16a34a; box-shadow: 0 0 8px #16a34a; }
+    .led-dot.red { background: #dc2626; box-shadow: 0 0 8px #dc2626; }
+    .led-dot.amber { background: #d97706; box-shadow: 0 0 8px #d97706; }
+
+    .digital-screen {
+      background: #0d1f17;
+      color: #4ade80;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 2px solid #2b4538;
+      letter-spacing: 0.8px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .digital-screen.denied { color: #ff6b6b; border-color: #7f1d1d; }
+    .digital-screen.late { color: #fbbf24; border-color: #78350f; }
+    .digital-screen.emergency { color: #ff8a80; background: #4a0d0d; border-color: #ef4444; }
+
+    /* SVG Gate Animations */
+    .gate-svg-wrap {
+      width: 100%;
+      height: 155px;
+      background: #e5ece8;
+      border-radius: 8px;
+      border: 1px solid #cdd9d2;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gate-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+    }
+    .turnstile-arm-left,
+    .turnstile-arm-right {
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center;
+    }
+    .turnstile-open .turnstile-arm-left {
+      transform: translateX(-34px) rotate(-18deg);
+    }
+    .turnstile-open .turnstile-arm-right {
+      transform: translateX(34px) rotate(18deg);
+    }
+    .boom-arm {
+      transform-origin: 62px 104px;
+      transition: transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .boom-open .boom-arm {
+      transform: rotate(-76deg);
+    }
+    .plate-display {
+      background: #fff9db;
+      border: 2px solid #222;
+      color: #111;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 5px;
+      letter-spacing: 1px;
+      display: inline-block;
+      margin: 0 auto;
+    }
+
+    /* Quick Scan Controls */
+    .controls-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .quick-scan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .scan-btn {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .scan-btn:hover {
+      border-color: var(--forest);
+      background: var(--success-light);
+      transform: translateY(-1px);
+    }
+    .scan-btn.late:hover { border-color: var(--warning); background: var(--warning-light); }
+    .scan-btn.invalid:hover { border-color: var(--danger); background: var(--danger-light); }
+    .scan-btn.vehicle:hover { border-color: var(--info); background: var(--info-light); }
+    .scan-btn strong {
+      font-size: 0.8rem;
+      color: var(--forest-dark);
+    }
+    .scan-btn span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .custom-scan-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .input-field, .select-field {
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .input-field:focus, .select-field:focus {
+      border-color: var(--forest);
+    }
+    .btn-primary {
+      background: var(--forest);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .btn-primary:hover { background: var(--forest-light); }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--forest-dark);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .btn-gold:hover { filter: brightness(0.95); }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--forest-dark);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-wrap input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--forest);
+      cursor: pointer;
+    }
+
+    /* Visitor Form */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .pass-preview {
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--gold-pale) 0%, #fffdf5 100%);
+      border: 2px dashed var(--gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: none;
+    }
+    .pass-preview.visible {
+      display: block;
+    }
+    .pass-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ead69e;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .pass-code {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--forest-dark);
+      color: var(--gold-light);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .pass-meta {
+      font-size: 0.8rem;
+      color: var(--text);
+      display: grid;
+      gap: 3px;
+    }
+
+    /* Bottom Feed Grid */
+    .feeds-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .table-scroll {
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f2f6f4;
+      color: var(--forest-dark);
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+      border-bottom: 2px solid var(--border);
+      z-index: 2;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #edf2ef;
+      vertical-align: middle;
+    }
+    tr:hover td {
+      background: #f9fcfa;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.granted { background: var(--success-light); color: var(--success); }
+    .badge.late { background: var(--warning-light); color: var(--warning); }
+    .badge.denied { background: var(--danger-light); color: var(--danger); }
+    .badge.visitor { background: var(--info-light); color: var(--info); }
+    .badge.emergency { background: #b71c1c; color: #fff; }
+    .queue-pill {
+      display: inline-block;
+      background: var(--gold-pale);
+      color: #8a5a00;
+      border: 1px solid var(--gold);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+    }
+
+    /* SMS Log */
+    .sms-list {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sms-item {
+      background: #f7faf8;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+    .sms-item.alert {
+      border-left-color: var(--danger);
+      background: #fff7f7;
+    }
+    .sms-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--forest-dark);
+      margin-bottom: 4px;
+      font-size: 0.76rem;
+    }
+    .sms-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 28px 12px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .workspace-grid,
+      .feeds-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 680px) {
+      .gates-row {
+        grid-template-columns: 1fr;
+      }
+      .quick-scan-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .toggle-wrap {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .nav-tab {
+      background: #e6eee9;
+      color: var(--forest-dark);
+      border: 1.5px solid var(--border);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .nav-tab:hover {
+      background: #d8e6de;
+    }
+    .nav-tab.active {
+      background: var(--forest);
+      color: #ffffff;
+      border-color: var(--forest);
+      box-shadow: 0 3px 10px rgba(23, 73, 49, 0.25);
+    }
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Student Registry & Bulk Import */
+    .registry-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .registry-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .dropzone {
+      border: 2px dashed #9ab0a3;
+      background: #f6faf8;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .dropzone:hover {
+      border-color: var(--forest);
+      background: var(--success-light);
+    }
+    .textarea-field {
+      width: 100%;
+      min-height: 115px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.8rem;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+    }
+    .textarea-field:focus {
+      border-color: var(--forest);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--forest-dark);
+      border: 1.5px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-outline:hover {
+      border-color: var(--forest);
+      background: var(--success-light);
+    }
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-sm:hover {
+      background: #f2f6f4;
+    }
+    .btn-sm.warn {
+      color: var(--warning);
+      border-color: #f3c64f;
+      background: var(--gold-pale);
+    }
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: #f5b7b1;
+      background: var(--danger-light);
+    }
+    .btn-sm.success {
+      color: var(--success);
+      border-color: #a9dfbf;
+      background: var(--success-light);
+    }
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .preview-box {
+      margin-top: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fafcfb;
+      padding: 12px;
+      display: none;
+    }
+    .preview-box.visible {
+      display: block;
+    }
+    .preview-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .registered-scan-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f4f9f6;
+      border: 1.5px solid #cce0d4;
+      border-radius: 8px;
+    }
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast {
+      background: var(--forest-dark);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border-left: 4px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      font-size: 0.84rem;
+      font-weight: 600;
+      animation: slide-in 0.25s ease;
+    }
+    .toast.error {
+      background: #7f1d1d;
+      border-left-color: #ff8a80;
+    }
+    .toast.success {
+      background: #14532d;
+      border-left-color: #4ade80;
+    }
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter 0.2s ease;
+    }
+    .btn-whatsapp:hover { filter: brightness(0.92); }
+    .btn-sms {
+      background: #f59e0b;
+      color: #111;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter 0.2s ease;
+    }
+    .btn-sms:hover { filter: brightness(0.95); }
+    .permission-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.35fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .permission-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .notify-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    @keyframes slide-in {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Staff Login Overlay */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--forest-dark) 0%, #0b2419 100%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-overlay.hidden {
+      display: none;
+    }
+    .login-card {
+      background: var(--card);
+      border-top: 5px solid var(--gold);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 410px;
+      padding: 28px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .login-card .crest {
+      margin: 0 auto 12px;
+      width: 58px;
+      height: 58px;
+      font-size: 1.25rem;
+    }
+    .login-card h2 {
+      color: var(--forest-dark);
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+    .login-card p.sub {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      margin-bottom: 20px;
+    }
+    .login-card form {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .login-hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--gold-pale);
+      border: 1px dashed var(--gold);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--forest-dark);
+      text-align: left;
+    }
+    .btn-print {
+      background: var(--forest-dark);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter 0.2s ease;
+    }
+    .btn-print:hover { filter: brightness(1.15); }
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-logout:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Staff Login Overlay -->
+  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="crest" aria-hidden="true">KHS</div>
+      <h2 id="loginTitle">Kigezi High School</h2>
+      <p class="sub">Smart Gate System — Authorized Staff Login</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginRole">Staff Role</label>
+          <select id="loginRole" class="select-field" required>
+            <option value="Headteacher">Headteacher</option>
+            <option value="Deputy Headteacher">Deputy Headteacher</option>
+            <option value="Duty Master">Duty Master</option>
+            <option value="Gate Security Guard">Gate Security Guard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="loginPin">Staff PIN</label>
+          <input id="loginPin" class="input-field" type="password" inputmode="numeric" placeholder="Enter PIN (default: 1234)" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 11px; margin-top: 4px;">
+          Unlock Dashboard
+        </button>
+      </form>
+      <div class="login-hint">
+        <strong>Demo PIN:</strong> <code>1234</code> (any role)<br />
+        In production, each staff member should have a unique password stored on a secure server.
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency Evacuation Banner -->
+  <div id="emergencyBanner" class="emergency-banner" role="alert">
+    <span>🚨 EMERGENCY OVERRIDE ACTIVE — ALL GATES UNLOCKED &amp; VEHICLE BARRIER RAISED FOR EVACUATION</span>
+  </div>
+
+  <!-- Header Bar -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="crest" aria-hidden="true">KHS</div>
+        <div>
+          <h1>Kigezi High School — Smart Gate System</h1>
+          <p>Automated Access Control &amp; Attendance Dashboard</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="status-badge" title="Primary solar array with battery backup">
+          <span class="dot"></span>
+          <span>Power: Solar + Battery (94%)</span>
+        </div>
+
+        <button id="networkToggle" class="status-badge clickable" type="button" title="Toggle Online / Offline simulation mode">
+          <span id="networkDot" class="dot"></span>
+          <span id="networkText">Network: Online</span>
+        </button>
+
+        <div id="liveClock" class="status-badge clock-badge">--:--:--</div>
+
+        <button id="emergencyBtn" class="btn-emergency" type="button">
+          🚨 Emergency Override
+        </button>
+
+        <button id="logoutBtn" class="btn-logout" type="button" title="Lock dashboard">
+          🔒 Lock
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Live Stats & Attendance Summary Row -->
+    <section class="stats-grid" aria-label="Live Attendance Summary">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Students Present</div>
+          <div id="statPresent" class="stat-value">142</div>
+          <div class="stat-sub">Checked in today</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">🎓</div>
+      </div>
+      <div class="stat-card gold">
+        <div>
+          <div class="stat-label">Latecomers</div>
+          <div id="statLate" class="stat-value">8</div>
+          <div class="stat-sub">SMS alerts sent</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">⏰</div>
+      </div>
+      <div class="stat-card info">
+        <div>
+          <div class="stat-label">Active Visitors</div>
+          <div id="statVisitors" class="stat-value">3</div>
+          <div class="stat-sub">Digital passes issued</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">🪪</div>
+      </div>
+      <div class="stat-card danger">
+        <div>
+          <div class="stat-label">Denied / Alerts</div>
+          <div id="statDenied" class="stat-value">2</div>
+          <div class="stat-sub">Blocked or buzzer events</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">🛡️</div>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Dashboard Sections">
+      <button type="button" class="nav-tab active" data-tab="gate">
+        ⚡ Gate Simulator &amp; Live Feed
+      </button>
+      <button type="button" class="nav-tab" data-tab="registry">
+        📚 Student Registry &amp; Bulk Import
+        <span id="registryCountPill" class="badge granted" style="margin-left: 4px;">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="permissions">
+        📝 Exit Permissions &amp; Gate Pass
+        <span id="activePermissionsPill" class="badge late" style="margin-left: 4px;">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="visitors">
+        🪪 Visitors Register
+        <span id="activeVisitorsPill" class="badge visitor" style="margin-left: 4px;">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: Gate Simulator + Visitor Check-in + Feeds -->
+    <div id="tab-gate" class="tab-panel active">
+    <!-- Gate Simulator + Visitor Check-in -->
+    <section class="workspace-grid">
+      <!-- Live Visual Gate Simulator -->
+      <div class="card">
+        <div class="card-header">
+          <h2>⚡ Live Visual Gate Simulator</h2>
+          <span id="syncIndicator" class="badge granted">Cloud Synced</span>
+        </div>
+        <div class="card-body">
+          <div class="gates-row">
+            <!-- Pedestrian Smart Turnstile -->
+            <div id="pedestrianBox" class="gate-box">
+              <div class="gate-title-row">
+                <span>🚶 Pedestrian Turnstile</span>
+                <span class="led-pill">
+                  <span id="pedLed" class="led-dot green"></span>
+                  <span id="pedLedLabel">READY</span>
+                </span>
+              </div>
+              <div id="pedScreen" class="digital-screen">READY TO SCAN</div>
+              <div class="gate-svg-wrap" id="pedSvgWrap">
+                <svg viewBox="0 0 260 150" aria-label="Animated Pedestrian Turnstile Gate">
+                  <!-- Floor line -->
+                  <rect x="0" y="132" width="260" height="18" fill="#cbd7d0" />
+                  <!-- Left Pillar -->
+                  <rect x="26" y="42" width="34" height="90" rx="6" fill="#174931" />
+                  <rect x="31" y="50" width="24" height="12" rx="3" fill="#d4a017" />
+                  <!-- Reader pad -->
+                  <rect x="34" y="70" width="18" height="24" rx="3" fill="#0d1f17" stroke="#4ade80" stroke-width="1.5" />
+                  <!-- Right Pillar -->
+                  <rect x="200" y="42" width="34" height="90" rx="6" fill="#174931" />
+                  <rect x="205" y="50" width="24" height="12" rx="3" fill="#d4a017" />
+                  <!-- Barrier Door Left -->
+                  <g class="turnstile-arm-left">
+                    <rect x="62" y="68" width="66" height="44" rx="5" fill="#2b7a53" fill-opacity="0.72" stroke="#174931" stroke-width="2" />
+                    <line x1="72" y1="80" x2="118" y2="80" stroke="#f3c64f" stroke-width="3" stroke-linecap="round" />
+                    <line x1="72" y1="98" x2="118" y2="98" stroke="#f3c64f" stroke-width="3" stroke-linecap="round" />
+                  </g>
+                  <!-- Barrier Door Right -->
+                  <g class="turnstile-arm-right">
+                    <rect x="132" y="68" width="66" height="44" rx="5" fill="#2b7a53" fill-opacity="0.72" stroke="#174931" stroke-width="2" />
+                    <line x1="142" y1="80" x2="188" y2="80" stroke="#f3c64f" stroke-width="3" stroke-linecap="round" />
+                    <line x1="142" y1="98" x2="188" y2="98" stroke="#f3c64f" stroke-width="3" stroke-linecap="round" />
+                  </g>
+                  <!-- Center clearance line -->
+                  <line x1="130" y1="20" x2="130" y2="132" stroke="#9ab0a3" stroke-dasharray="4 4" stroke-width="1.5" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Motorized Vehicle Boom Barrier -->
+            <div id="vehicleBox" class="gate-box">
+              <div class="gate-title-row">
+                <span>🚌 Vehicle Boom Barrier</span>
+                <span class="led-pill">
+                  <span id="vehLed" class="led-dot amber"></span>
+                  <span id="vehLedLabel">CLOSED</span>
+                </span>
+              </div>
+              <div id="vehScreen" class="digital-screen">BARRIER DOWN</div>
+              <div class="gate-svg-wrap" id="vehSvgWrap">
+                <svg viewBox="0 0 260 150" aria-label="Animated Vehicle Boom Barrier">
+                  <!-- Road -->
+                  <rect x="0" y="128" width="260" height="22" fill="#526059" />
+                  <line x1="0" y1="139" x2="260" y2="139" stroke="#f3c64f" stroke-width="2" stroke-dasharray="12 10" />
+                  <!-- Guard base cabinet -->
+                  <rect x="38" y="68" width="46" height="60" rx="6" fill="#174931" />
+                  <rect x="44" y="76" width="34" height="10" rx="2" fill="#d4a017" />
+                  <!-- Pivot housing -->
+                  <circle cx="62" cy="104" r="10" fill="#0d1f17" stroke="#d4a017" stroke-width="2.5" />
+                  <!-- Boom Arm -->
+                  <g class="boom-arm">
+                    <rect x="62" y="99" width="168" height="10" rx="4" fill="#ffffff" stroke="#c62828" stroke-width="1.5" />
+                    <rect x="86" y="99" width="18" height="10" fill="#c62828" />
+                    <rect x="122" y="99" width="18" height="10" fill="#c62828" />
+                    <rect x="158" y="99" width="18" height="10" fill="#c62828" />
+                    <rect x="194" y="99" width="18" height="10" fill="#c62828" />
+                  </g>
+                  <!-- Catch post -->
+                  <rect x="224" y="96" width="12" height="32" rx="3" fill="#2e4038" />
+                </svg>
+              </div>
+              <div style="text-align: center;">
+                <span id="plateDisplay" class="plate-display">ANPR: STANDBY</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-label">Quick-Scan Test Scenarios</div>
+          <div class="quick-scan-grid">
+            <button class="scan-btn" type="button" onclick="simulateScenario('student_ontime')">
+              <strong>Valid Student (On Time)</strong>
+              <span>ID: KHS-2026-014 • Granted</span>
+            </button>
+            <button class="scan-btn late" type="button" onclick="simulateScenario('student_late')">
+              <strong>Valid Student (Late)</strong>
+              <span>ID: KHS-2026-089 • SMS Alert</span>
+            </button>
+            <button class="scan-btn" type="button" onclick="simulateScenario('staff')">
+              <strong>Teacher / Staff Card</strong>
+              <span>ID: STF-042 • Full Access</span>
+            </button>
+            <button class="scan-btn invalid" type="button" onclick="simulateScenario('invalid')">
+              <strong>Expired / Invalid Card</strong>
+              <span>Triggers alarm &amp; buzzer</span>
+            </button>
+            <button class="scan-btn vehicle" type="button" onclick="simulateScenario('bus')">
+              <strong>School Bus (UBJ 412K)</strong>
+              <span>Raises boom barrier</span>
+            </button>
+            <button class="scan-btn vehicle" type="button" onclick="simulateScenario('staff_car')">
+              <strong>Staff Vehicle (UAX 809M)</strong>
+              <span>Raises boom barrier</span>
+            </button>
+          </div>
+
+          <div class="custom-scan-bar">
+            <input id="customIdInput" class="input-field" type="text" placeholder="Enter custom ID (e.g. KHS-2026-112)" style="flex: 1; min-width: 190px;" />
+            <button id="customScanBtn" class="btn-primary" type="button">Scan ID</button>
+            <label class="toggle-wrap">
+              <input id="manualOverrideToggle" type="checkbox" />
+              <span>Manual Guard Override</span>
+            </label>
+          </div>
+
+          <div class="registered-scan-bar">
+            <strong style="font-size: 0.78rem; color: var(--forest-dark); white-space: nowrap;">Test Registered Student:</strong>
+            <select id="registeredStudentSelect" class="select-field" style="flex: 1; min-width: 210px;">
+              <option value="">-- Select a student from registry --</option>
+            </select>
+            <button id="scanRegisteredOnTimeBtn" class="btn-primary" type="button">Scan (On Time)</button>
+            <button id="scanRegisteredLateBtn" class="btn-gold" type="button">Scan (Late)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Entry Feed & Parent SMS Alerts -->
+    <section class="feeds-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>📋 Live Entry &amp; Exit Feed</h2>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="queueCountBadge" class="badge late" style="display: none;">0 Queued Offline</span>
+            <button id="exportFeedCsvBtn" class="btn-outline" type="button">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Name / Plate</th>
+                <th>Role</th>
+                <th>Gate Used</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="feedBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📱 Parent SMS Notification Log</h2>
+          <span class="badge granted">Automated</span>
+        </div>
+        <div class="card-body">
+          <div id="smsList" class="sms-list"></div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- TAB 2: Student Registry & Bulk Import -->
+    <div id="tab-registry" class="tab-panel">
+      <section class="registry-grid">
+        <!-- Import from Existing School Data (CSV Upload & Paste) -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📥 Import from Existing School Data</h2>
+            <button id="downloadTemplateBtn" class="btn-outline" type="button">⬇ Download Sample CSV Template</button>
+          </div>
+          <div class="card-body">
+            <div class="dropzone">
+              <div style="font-size: 0.86rem; font-weight: 700; color: var(--forest-dark);">
+                Upload a <code>.csv</code> file exported from your school records
+              </div>
+              <div style="font-size: 0.76rem; color: var(--text-muted);">
+                Columns: Student ID, Full Name, Class/Stream, Card/RFID UID, Parent Name, Parent Phone
+              </div>
+              <input id="csvFileInput" type="file" accept=".csv,text/csv" class="input-field" style="max-width: 320px; width: 100%;" />
+            </div>
+
+            <div class="form-group" style="margin-top: 14px;">
+              <label for="bulkPasteArea">Or paste rows directly from Excel / Google Sheets (comma or tab-separated)</label>
+              <textarea id="bulkPasteArea" class="textarea-field" placeholder="KHS-2026-201, Grace Akankwasa, S.4 East, UID-9012, Mr. John Akankwasa, 0772 300 411&#10;KHS-2026-202	Samuel Tumwesigye	S.3 North	UID-9013	Mrs. Mary Tumwesigye	0782 511 904"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+              <button id="previewImportBtn" class="btn-primary" type="button">Preview &amp; Validate Rows</button>
+              <button id="clearImportBtn" class="btn-outline" type="button">Clear Input</button>
+            </div>
+
+            <div id="importPreviewBox" class="preview-box" aria-live="polite">
+              <div class="preview-summary">
+                <span id="importSummaryText"><strong>0</strong> valid rows ready</span>
+                <button id="confirmImportBtn" class="btn-gold" type="button">Confirm &amp; Import Students</button>
+              </div>
+              <div class="table-scroll" style="max-height: 220px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student ID</th>
+                      <th>Full Name</th>
+                      <th>Class</th>
+                      <th>RFID UID</th>
+                      <th>Parent Name</th>
+                      <th>Parent Phone</th>
+                      <th>Validation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="importPreviewBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Single-Student Registration -->
+        <div class="card">
+          <div class="card-header">
+            <h2>➕ Manual Single-Student Registration</h2>
+            <span class="badge granted">Quick Add</span>
+          </div>
+          <div class="card-body">
+            <form id="singleStudentForm" class="form-grid">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="regStudentId">Student ID *</label>
+                  <input id="regStudentId" class="input-field" type="text" placeholder="e.g. KHS-2026-150" required />
+                </div>
+                <div class="form-group">
+                  <label for="regStudentClass">Class / Stream *</label>
+                  <input id="regStudentClass" class="input-field" type="text" placeholder="e.g. S.4 East" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="regStudentName">Full Name *</label>
+                <input id="regStudentName" class="input-field" type="text" placeholder="e.g. Peace Ainomugisha" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="regStudentUid">Assigned RFID Card UID *</label>
+                  <input id="regStudentUid" class="input-field" type="text" placeholder="e.g. UID-4410" required />
+                </div>
+                <div class="form-group">
+                  <label for="regParentName">Parent / Guardian Name *</label>
+                  <input id="regParentName" class="input-field" type="text" placeholder="e.g. Mr. Robert Ainomugisha" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="regParentPhone">Parent Phone *</label>
+                <input id="regParentPhone" class="input-field" type="text" placeholder="e.g. 0772 600 123" required />
+              </div>
+              <button class="btn-primary" type="submit" style="margin-top: 6px;">
+                Register Student
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Registered Students Table -->
+      <div class="card">
+        <div class="card-header">
+          <h2>🎓 Registered Students Directory</h2>
+          <span id="registryTotalLabel" class="badge granted">0 Total Students</span>
+        </div>
+        <div class="card-body">
+          <div class="filter-bar">
+            <input id="studentSearchInput" class="input-field" type="text" placeholder="Search by Student ID, Name, RFID UID, Parent Name, or Phone..." style="flex: 1; min-width: 220px;" />
+            <select id="studentClassFilter" class="select-field">
+              <option value="ALL">All Classes</option>
+            </select>
+            <select id="studentStatusFilter" class="select-field">
+              <option value="ALL">All Card Statuses</option>
+              <option value="active">Active Cards</option>
+              <option value="inactive">Deactivated / Lost</option>
+            </select>
+          </div>
+          <div class="table-scroll" style="max-height: 360px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Full Name</th>
+                  <th>Class / Stream</th>
+                  <th>RFID Card UID</th>
+                  <th>Parent / Guardian</th>
+                  <th>Card Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="registryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Student Exit Permissions & Parent Notifications -->
+    <div id="tab-permissions" class="tab-panel">
+      <section class="permission-grid">
+        <!-- Issue Permission Slip Form -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📝 Issue Student Exit Permission</h2>
+            <span class="badge granted">Gate Pass</span>
+          </div>
+          <div class="card-body">
+            <form id="permissionForm" class="form-grid">
+              <div class="form-group">
+                <label for="permStudentSelect">Select Student *</label>
+                <select id="permStudentSelect" class="select-field" required>
+                  <option value="">-- Choose a registered student --</option>
+                </select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="permReason">Reason for Leaving *</label>
+                  <select id="permReason" class="select-field" required>
+                    <option value="Home (Family / Personal)">Home (Family / Personal)</option>
+                    <option value="Hospital / Medical">Hospital / Medical</option>
+                    <option value="School Representation">School Representation</option>
+                    <option value="Fees Clearance">Fees Clearance</option>
+                    <option value="Other Approved Reason">Other Approved Reason</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="permApprovedBy">Approved By *</label>
+                  <input id="permApprovedBy" class="input-field" type="text" placeholder="e.g. Deputy Headteacher / Duty Master" required />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="permReturnDate">Expected Return Date *</label>
+                  <input id="permReturnDate" class="input-field" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label for="permReturnTime">Expected Return Time *</label>
+                  <input id="permReturnTime" class="input-field" type="time" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="permNotes">Additional Notes / Escort Details</label>
+                <input id="permNotes" class="input-field" type="text" placeholder="e.g. Picked up by mother / Referred to Kabale Regional Hospital" />
+              </div>
+
+              <button class="btn-primary" type="submit" style="margin-top: 6px;">
+                Approve &amp; Generate Exit Pass
+              </button>
+            </form>
+
+            <!-- Generated Permission Slip Preview + WhatsApp / SMS Actions -->
+            <div id="permSlipPreview" class="pass-preview">
+              <div class="pass-top">
+                <strong style="color: var(--forest-dark); font-size: 0.85rem;">KHS DIGITAL EXIT PASS</strong>
+                <span id="slipCode" class="pass-code">EX-2001</span>
+              </div>
+              <div class="pass-meta">
+                <div><strong>Student:</strong> <span id="slipStudent">—</span></div>
+                <div><strong>Reason:</strong> <span id="slipReason">—</span></div>
+                <div><strong>Expected Return:</strong> <span id="slipReturn">—</span></div>
+                <div><strong>Parent:</strong> <span id="slipParent">—</span></div>
+                <div><strong>Approved By:</strong> <span id="slipApprovedBy">—</span></div>
+              </div>
+              <div class="notify-actions">
+                <button id="sendWhatsappBtn" type="button" class="btn-whatsapp">
+                  💬 Send via WhatsApp
+                </button>
+                <button id="sendSmsBtn" type="button" class="btn-sms">
+                  📱 Send SMS (MTN / Airtel)
+                </button>
+                <button id="printPassBtn" type="button" class="btn-print">
+                  🖨 Print Exit Pass
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active & Past Permissions Log -->
+        <div class="card">
+          <div class="card-header">
+            <h2>🚪 Active &amp; Recent Exit Permissions</h2>
+            <span id="permTotalLabel" class="badge late">0 Out</span>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll" style="max-height: 440px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pass</th>
+                    <th>Student</th>
+                    <th>Reason</th>
+                    <th>Return By</th>
+                    <th>Status</th>
+                    <th>Notify / Action</th>
+                  </tr>
+                </thead>
+                <tbody id="permissionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 4: Visitors Register (Entry & Exit Time Tracking) -->
+    <div id="tab-visitors" class="tab-panel">
+      <section class="permission-grid">
+        <!-- Register Visitor Form -->
+        <div class="card">
+          <div class="card-header">
+            <h2>🪪 Register New Visitor</h2>
+            <span class="badge visitor">Auto Time-In</span>
+          </div>
+          <div class="card-body">
+            <form id="visitorForm" class="form-grid">
+              <div class="form-group">
+                <label for="visName">Visitor Full Name *</label>
+                <input id="visName" class="input-field" type="text" placeholder="e.g. Mr. John Byamukama" required />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="visId">National ID / Phone *</label>
+                  <input id="visId" class="input-field" type="text" placeholder="e.g. CM90012345 / 0772 000 111" required />
+                </div>
+                <div class="form-group">
+                  <label for="visOffice">Office / Person Visiting *</label>
+                  <select id="visOffice" class="select-field" required>
+                    <option value="Headteacher's Office">Headteacher's Office</option>
+                    <option value="Deputy Headteacher">Deputy Headteacher</option>
+                    <option value="Bursar / Accounts">Bursar / Accounts</option>
+                    <option value="Admissions Office">Admissions Office</option>
+                    <option value="Staff Room / Teacher">Staff Room / Teacher</option>
+                    <option value="School Nurse / Sickbay">School Nurse / Sickbay</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="visPurpose">Purpose of Visit *</label>
+                <input id="visPurpose" class="input-field" type="text" placeholder="e.g. Fees payment / Parent meeting / Delivery" required />
+              </div>
+
+              <button class="btn-primary" type="submit" style="margin-top: 6px;">
+                Check In Visitor &amp; Issue Pass
+              </button>
+            </form>
+
+            <!-- Visitor Pass Preview -->
+            <div id="passPreview" class="pass-preview">
+              <div class="pass-top">
+                <strong style="color: var(--forest-dark); font-size: 0.85rem;">KHS TEMPORARY VISITOR PASS</strong>
+                <span id="passCode" class="pass-code">VIS-1042</span>
+              </div>
+              <div class="pass-meta">
+                <div><strong>Name:</strong> <span id="passName">—</span></div>
+                <div><strong>ID / Phone:</strong> <span id="passId">—</span></div>
+                <div><strong>Visiting:</strong> <span id="passOffice">—</span></div>
+                <div><strong>Purpose:</strong> <span id="passPurpose">—</span></div>
+                <div><strong>Time Entered:</strong> <span id="passTime">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visitors Log Table (Entry & Exit Times) -->
+        <div class="card">
+          <div class="card-header">
+            <h2>🕒 Visitors Entry &amp; Exit Log</h2>
+            <span id="visitorTotalLabel" class="badge visitor">0 Inside</span>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll" style="max-height: 440px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pass</th>
+                    <th>Visitor Name</th>
+                    <th>Visiting</th>
+                    <th>Time Entered</th>
+                    <th>Time Left</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="visitorsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "kigezi_smart_gate_state_v1";
+
+    // Application State
+    const state = {
+      online: true,
+      emergency: false,
+      manualOverride: false,
+      offlineQueueCount: 0,
+      visitorCounter: 1041,
+      stats: {
+        present: 142,
+        late: 8,
+        visitors: 3,
+        denied: 2
+      },
+      pedTimer: null,
+      vehTimer: null,
+      students: [
+        { id: "KHS-2026-005", name: "D. Twinomugisha", className: "S.6 Science", uid: "UID-1005", parentName: "Mr. P. Twinomugisha", phone: "0772 104 552", status: "active" },
+        { id: "KHS-2026-014", name: "A. Mugisha", className: "S.4 East", uid: "UID-1014", parentName: "Mrs. G. Mugisha", phone: "0782 221 908", status: "active" },
+        { id: "KHS-2026-061", name: "S. Niwagaba", className: "S.3 West", uid: "UID-1061", parentName: "Mr. D. Niwagaba", phone: "0782 119 405", status: "active" },
+        { id: "KHS-2026-089", name: "B. Kobusingye", className: "S.2 North", uid: "UID-1089", parentName: "Mrs. J. Kobusingye", phone: "0772 410 882", status: "active" },
+        { id: "KHS-2026-103", name: "M. Tumuhimbise", className: "S.5 Arts", uid: "UID-1103", parentName: "Mr. E. Tumuhimbise", phone: "0752 883 114", status: "active" },
+        { id: "KHS-2026-118", name: "J. Katusiime", className: "S.1 South", uid: "UID-1118", parentName: "Ms. R. Katusiime", phone: "0774 902 331", status: "inactive" }
+      ],
+      pendingImportRows: [],
+      permissionCounter: 2000,
+      permissions: [],
+      lastSlip: null,
+      visitorsLog: [
+        { code: "VIS-1039", name: "Mr. P. Rwabugiri", idNum: "0772 512 300", office: "Bursar / Accounts", purpose: "School fees clearance", timeIn: "08:15:20", timeOut: null, status: "inside" },
+        { code: "VIS-1040", name: "Ms. C. Nanyonga", idNum: "0782 901 442", office: "Headteacher's Office", purpose: "Ministry inspection", timeIn: "09:42:05", timeOut: null, status: "inside" },
+        { code: "VIS-1041", name: "Mr. D. Kiconco", idNum: "0752 330 119", office: "Admissions Office", purpose: "S.1 admission inquiry", timeIn: "10:10:44", timeOut: "10:55:12", status: "left" }
+      ]
+    };
+
+    // Persist state to localStorage
+    function saveState() {
+      try {
+        const payload = {
+          visitorCounter: state.visitorCounter,
+          permissionCounter: state.permissionCounter,
+          stats: state.stats,
+          students: state.students,
+          permissions: state.permissions,
+          visitorsLog: state.visitorsLog
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn("Could not save to localStorage:", err);
+      }
+    }
+
+    // Load saved state from localStorage on startup
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.visitorCounter === "number") state.visitorCounter = saved.visitorCounter;
+        if (typeof saved.permissionCounter === "number") state.permissionCounter = saved.permissionCounter;
+        if (saved.stats) state.stats = { ...state.stats, ...saved.stats };
+        if (Array.isArray(saved.students)) state.students = saved.students;
+        if (Array.isArray(saved.permissions)) state.permissions = saved.permissions;
+        if (Array.isArray(saved.visitorsLog)) state.visitorsLog = saved.visitorsLog;
+      } catch (err) {
+        console.warn("Could not load from localStorage:", err);
+      }
+    }
+    loadState();
+
+    // DOM References
+    const liveClock = document.getElementById("liveClock");
+    const networkToggle = document.getElementById("networkToggle");
+    const networkDot = document.getElementById("networkDot");
+    const networkText = document.getElementById("networkText");
+    const syncIndicator = document.getElementById("syncIndicator");
+    const queueCountBadge = document.getElementById("queueCountBadge");
+    const emergencyBtn = document.getElementById("emergencyBtn");
+    const emergencyBanner = document.getElementById("emergencyBanner");
+    const manualOverrideToggle = document.getElementById("manualOverrideToggle");
+
+    const pedBox = document.getElementById("pedestrianBox");
+    const pedSvgWrap = document.getElementById("pedSvgWrap");
+    const pedLed = document.getElementById("pedLed");
+    const pedLedLabel = document.getElementById("pedLedLabel");
+    const pedScreen = document.getElementById("pedScreen");
+
+    const vehBox = document.getElementById("vehicleBox");
+    const vehSvgWrap = document.getElementById("vehSvgWrap");
+    const vehLed = document.getElementById("vehLed");
+    const vehLedLabel = document.getElementById("vehLedLabel");
+    const vehScreen = document.getElementById("vehScreen");
+    const plateDisplay = document.getElementById("plateDisplay");
+
+    const feedBody = document.getElementById("feedBody");
+    const smsList = document.getElementById("smsList");
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      liveClock.textContent = now.toLocaleTimeString("en-UG", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function getTimeStr() {
+      return new Date().toLocaleTimeString("en-UG", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+    }
+
+    function updateStatsUI() {
+      document.getElementById("statPresent").textContent = state.stats.present;
+      document.getElementById("statLate").textContent = state.stats.late;
+      document.getElementById("statVisitors").textContent = state.stats.visitors;
+      document.getElementById("statDenied").textContent = state.stats.denied;
+      saveState();
+    }
+
+    // Add Row to Live Feed
+    function addLogEntry({ name, role, gate, status, statusLabel, action }) {
+      const tr = document.createElement("tr");
+      const queuedTag = !state.online ? `<span class="queue-pill">QUEUED</span>` : "";
+      if (!state.online) {
+        tr.dataset.queued = "true";
+        state.offlineQueueCount++;
+        updateQueueBadge();
+      }
+      tr.innerHTML = `
+        <td style="font-variant-numeric: tabular-nums; white-space: nowrap;">${getTimeStr()}</td>
+        <td><strong>${escapeHtml(name)}</strong>${queuedTag}</td>
+        <td>${escapeHtml(role)}</td>
+        <td>${escapeHtml(gate)}</td>
+        <td><span class="badge ${status}">${escapeHtml(statusLabel)}</span></td>
+        <td style="color: var(--text-muted);">${escapeHtml(action)}</td>
+      `;
+      feedBody.prepend(tr);
+    }
+
+    // Add SMS Notification
+    function addSmsAlert({ to, student, message, isAlert }) {
+      const div = document.createElement("div");
+      div.className = "sms-item" + (isAlert ? " alert" : "");
+      div.innerHTML = `
+        <div class="sms-head">
+          <span>To: ${escapeHtml(to)} (${escapeHtml(student)})</span>
+          <span>${getTimeStr()}</span>
+        </div>
+        <div>${escapeHtml(message)}</div>
+      `;
+      smsList.prepend(div);
+    }
+
+    function updateQueueBadge() {
+      if (state.offlineQueueCount > 0) {
+        queueCountBadge.style.display = "inline-block";
+        queueCountBadge.textContent = `${state.offlineQueueCount} Queued Offline`;
+      } else {
+        queueCountBadge.style.display = "none";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Gate Animation Helpers
+    function triggerPedestrian(mode, screenText) {
+      if (state.emergency) return;
+      clearTimeout(state.pedTimer);
+      pedBox.classList.remove("alarm");
+      pedScreen.className = "digital-screen";
+
+      if (mode === "granted") {
+        pedSvgWrap.classList.add("turnstile-open");
+        pedLed.className = "led-dot green";
+        pedLedLabel.textContent = "OPEN";
+        pedScreen.textContent = screenText || "ACCESS GRANTED";
+      } else if (mode === "late") {
+        pedSvgWrap.classList.add("turnstile-open");
+        pedLed.className = "led-dot amber";
+        pedLedLabel.textContent = "LATE";
+        pedScreen.classList.add("late");
+        pedScreen.textContent = screenText || "LOGGED: LATE";
+      } else if (mode === "denied") {
+        pedSvgWrap.classList.remove("turnstile-open");
+        pedLed.className = "led-dot red";
+        pedLedLabel.textContent = "ALERT";
+        pedScreen.classList.add("denied");
+        pedScreen.textContent = screenText || "INVALID CARD";
+        pedBox.classList.add("alarm");
+      }
+
+      state.pedTimer = setTimeout(() => {
+        if (state.emergency) return;
+        pedSvgWrap.classList.remove("turnstile-open");
+        pedLed.className = "led-dot green";
+        pedLedLabel.textContent = "READY";
+        pedScreen.className = "digital-screen";
+        pedScreen.textContent = "READY TO SCAN";
+      }, 3200);
+    }
+
+    function triggerVehicle(plate, label) {
+      if (state.emergency) return;
+      clearTimeout(state.vehTimer);
+      vehSvgWrap.classList.add("boom-open");
+      vehLed.className = "led-dot green";
+      vehLedLabel.textContent = "OPEN";
+      vehScreen.className = "digital-screen";
+      vehScreen.textContent = label || "ACCESS GRANTED";
+      plateDisplay.textContent = `ANPR: ${plate}`;
+
+      state.vehTimer = setTimeout(() => {
+        if (state.emergency) return;
+        vehSvgWrap.classList.remove("boom-open");
+        vehLed.className = "led-dot amber";
+        vehLedLabel.textContent = "CLOSED";
+        vehScreen.textContent = "BARRIER DOWN";
+        plateDisplay.textContent = "ANPR: STANDBY";
+      }, 3800);
+    }
+
+    // Network Online / Offline Toggle
+    networkToggle.addEventListener("click", () => {
+      state.online = !state.online;
+      if (state.online) {
+        networkToggle.classList.remove("offline");
+        networkDot.className = "dot";
+        networkText.textContent = "Network: Online";
+        syncIndicator.className = "badge granted";
+        syncIndicator.textContent = "Cloud Synced";
+        if (state.offlineQueueCount > 0) {
+          document.querySelectorAll(".queue-pill").forEach((el) => el.remove());
+          const synced = state.offlineQueueCount;
+          state.offlineQueueCount = 0;
+          updateQueueBadge();
+          addLogEntry({
+            name: "System Sync",
+            role: "Admin",
+            gate: "Cloud",
+            status: "granted",
+            statusLabel: "Synced",
+            action: `Uploaded ${synced} offline scan(s)`
+          });
+        }
+      } else {
+        networkToggle.classList.add("offline");
+        networkDot.className = "dot amber";
+        networkText.textContent = "Network: Offline Mode";
+        syncIndicator.className = "badge late";
+        syncIndicator.textContent = "Offline — Queueing Locally";
+      }
+    });
+
+    // Emergency Override Toggle
+    emergencyBtn.addEventListener("click", () => {
+      state.emergency = !state.emergency;
+      if (state.emergency) {
+        clearTimeout(state.pedTimer);
+        clearTimeout(state.vehTimer);
+        emergencyBtn.classList.add("active");
+        emergencyBtn.textContent = "Deactivate Override";
+        emergencyBanner.classList.add("active");
+
+        pedSvgWrap.classList.add("turnstile-open");
+        pedLed.className = "led-dot red";
+        pedLedLabel.textContent = "UNLOCKED";
+        pedScreen.className = "digital-screen emergency";
+        pedScreen.textContent = "EVACUATION OPEN";
+
+        vehSvgWrap.classList.add("boom-open");
+        vehLed.className = "led-dot red";
+        vehLedLabel.textContent = "UNLOCKED";
+        vehScreen.className = "digital-screen emergency";
+        vehScreen.textContent = "BARRIER RAISED";
+        plateDisplay.textContent = "EMERGENCY OPEN";
+
+        addLogEntry({
+          name: "MASTER OVERRIDE",
+          role: "Security",
+          gate: "All Gates",
+          status: "emergency",
+          statusLabel: "Emergency",
+          action: "Evacuation unlock activated"
+        });
+      } else {
+        emergencyBtn.classList.remove("active");
+        emergencyBtn.textContent = "🚨 Emergency Override";
+        emergencyBanner.classList.remove("active");
+
+        pedSvgWrap.classList.remove("turnstile-open");
+        pedLed.className = "led-dot green";
+        pedLedLabel.textContent = "READY";
+        pedScreen.className = "digital-screen";
+        pedScreen.textContent = "READY TO SCAN";
+
+        vehSvgWrap.classList.remove("boom-open");
+        vehLed.className = "led-dot amber";
+        vehLedLabel.textContent = "CLOSED";
+        vehScreen.className = "digital-screen";
+        vehScreen.textContent = "BARRIER DOWN";
+        plateDisplay.textContent = "ANPR: STANDBY";
+
+        addLogEntry({
+          name: "System Reset",
+          role: "Security",
+          gate: "All Gates",
+          status: "granted",
+          statusLabel: "Granted",
+          action: "Normal security mode restored"
+        });
+      }
+    });
+
+    // Manual Guard Override Toggle
+    manualOverrideToggle.addEventListener("change", (e) => {
+      state.manualOverride = e.target.checked;
+      addLogEntry({
+        name: "Gatehouse Guard",
+        role: "Security",
+        gate: "Pedestrian",
+        status: state.manualOverride ? "late" : "granted",
+        statusLabel: state.manualOverride ? "Override ON" : "Auto Mode",
+        action: state.manualOverride ? "Manual bypass enabled" : "Returned to card verification"
+      });
+    });
+
+    // Quick-Scan Scenarios
+    window.simulateScenario = function (type) {
+      if (type === "student_ontime") {
+        state.stats.present++;
+        triggerPedestrian("granted", "WELCOME A. MUGISHA");
+        addLogEntry({
+          name: "A. Mugisha (KHS-2026-014)",
+          role: "Student (S.4)",
+          gate: "Pedestrian",
+          status: "granted",
+          statusLabel: "Granted",
+          action: "On-time check-in"
+        });
+      } else if (type === "student_late") {
+        state.stats.present++;
+        state.stats.late++;
+        triggerPedestrian("late", "LATE — SMS SENT");
+        addLogEntry({
+          name: "B. Kobusingye (KHS-2026-089)",
+          role: "Student (S.2)",
+          gate: "Pedestrian",
+          status: "late",
+          statusLabel: "Late",
+          action: "Late entry logged"
+        });
+        addSmsAlert({
+          to: "0772 410 882",
+          student: "B. Kobusingye",
+          message: `Dear Parent, your child B. Kobusingye arrived LATE at Kigezi High School at ${getTimeStr()}. Please ensure timely arrival.`,
+          isAlert: false
+        });
+      } else if (type === "staff") {
+        triggerPedestrian("granted", "WELCOME STAFF");
+        addLogEntry({
+          name: "Mr. P. Byaruhanga (STF-042)",
+          role: "Teacher",
+          gate: "Pedestrian",
+          status: "granted",
+          statusLabel: "Granted",
+          action: "Staff check-in"
+        });
+      } else if (type === "invalid") {
+        if (state.manualOverride) {
+          triggerPedestrian("late", "GUARD OVERRIDE");
+          addLogEntry({
+            name: "Unknown Card (EXP-009)",
+            role: "Unverified",
+            gate: "Pedestrian",
+            status: "late",
+            statusLabel: "Override",
+            action: "Allowed by Manual Guard Override"
+          });
+        } else {
+          state.stats.denied++;
+          triggerPedestrian("denied", "INVALID CARD — ALARM");
+          addLogEntry({
+            name: "Expired Card (EXP-009)",
+            role: "Unknown",
+            gate: "Pedestrian",
+            status: "denied",
+            statusLabel: "Denied",
+            action: "Buzzer triggered — blocked"
+          });
+          addSmsAlert({
+            to: "Duty Master",
+            student: "Security Alert",
+            message: `ALERT: Unauthorized/expired card (EXP-009) attempted entry at Pedestrian Gate at ${getTimeStr()}.`,
+            isAlert: true
+          });
+        }
+      } else if (type === "bus") {
+        triggerVehicle("UBJ 412K", "SCHOOL BUS — OPEN");
+        addLogEntry({
+          name: "School Bus (UBJ 412K)",
+          role: "Fleet Vehicle",
+          gate: "Vehicle Barrier",
+          status: "granted",
+          statusLabel: "Granted",
+          action: "Barrier lifted automatically"
+        });
+      } else if (type === "staff_car") {
+        triggerVehicle("UAX 809M", "STAFF CAR — OPEN");
+        addLogEntry({
+          name: "Staff Vehicle (UAX 809M)",
+          role: "Staff Vehicle",
+          gate: "Vehicle Barrier",
+          status: "granted",
+          statusLabel: "Granted",
+          action: "ANPR verified — barrier up"
+        });
+      }
+      updateStatsUI();
+    };
+
+    // Custom ID Scan
+    document.getElementById("customScanBtn").addEventListener("click", () => {
+      const input = document.getElementById("customIdInput");
+      const rawId = input.value.trim().toUpperCase();
+      if (!rawId) return;
+
+      if (rawId.startsWith("KHS-") || rawId.startsWith("STF-")) {
+        const isStaff = rawId.startsWith("STF-");
+        if (!isStaff) state.stats.present++;
+        triggerPedestrian("granted", `ID OK: ${rawId}`);
+        addLogEntry({
+          name: `Cardholder (${rawId})`,
+          role: isStaff ? "Staff" : "Student",
+          gate: "Pedestrian",
+          status: "granted",
+          statusLabel: "Granted",
+          action: "Manual ID scan verified"
+        });
+      } else if (state.manualOverride) {
+        triggerPedestrian("late", `BYPASS: ${rawId}`);
+        addLogEntry({
+          name: `ID (${rawId})`,
+          role: "Unregistered",
+          gate: "Pedestrian",
+          status: "late",
+          statusLabel: "Override",
+          action: "Allowed via Guard Override"
+        });
+      } else {
+        state.stats.denied++;
+        triggerPedestrian("denied", "UNKNOWN ID — DENIED");
+        addLogEntry({
+          name: `Unknown ID (${rawId})`,
+          role: "Unverified",
+          gate: "Pedestrian",
+          status: "denied",
+          statusLabel: "Denied",
+          action: "ID not in KHS database"
+        });
+      }
+      updateStatsUI();
+      input.value = "";
+    });
+
+    // Export Live Entry & Exit Feed to CSV
+    document.getElementById("exportFeedCsvBtn").addEventListener("click", () => {
+      const rows = [["Time", "Name / Plate", "Role", "Gate Used", "Status", "Action"]];
+      feedBody.querySelectorAll("tr").forEach((tr) => {
+        const cols = Array.from(tr.querySelectorAll("td")).map((td) => {
+          const text = td.innerText.replace(/\s+/g, " ").trim().replace(/"/g, '""');
+          return `"${text}"`;
+        });
+        if (cols.length > 0) rows.push(cols);
+      });
+      if (rows.length <= 1) {
+        showToast("No feed entries to export yet.", "error");
+        return;
+      }
+      const csvContent = rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kigezi_gate_log_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Daily gate log exported to CSV.", "success");
+    });
+
+    // Visitor Check-In Form
+    const visitorForm = document.getElementById("visitorForm");
+    if (visitorForm) {
+      visitorForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("visName").value.trim();
+        const idNum = document.getElementById("visId").value.trim();
+        const office = document.getElementById("visOffice").value;
+        const purpose = document.getElementById("visPurpose").value.trim();
+
+        state.visitorCounter++;
+        const passCode = `VIS-${state.visitorCounter}`;
+        const timeIn = getTimeStr();
+
+        state.visitorsLog.unshift({
+          code: passCode,
+          name,
+          idNum,
+          office,
+          purpose,
+          timeIn,
+          timeOut: null,
+          status: "inside"
+        });
+        state.stats.visitors = state.visitorsLog.filter((v) => v.status === "inside").length;
+
+        document.getElementById("passCode").textContent = passCode;
+        document.getElementById("passName").textContent = name;
+        document.getElementById("passId").textContent = idNum;
+        document.getElementById("passOffice").textContent = office;
+        document.getElementById("passPurpose").textContent = purpose;
+        document.getElementById("passTime").textContent = timeIn;
+        document.getElementById("passPreview").classList.add("visible");
+
+        renderVisitors();
+        triggerPedestrian("granted", `PASS: ${passCode}`);
+        addLogEntry({
+          name: `${name} (${passCode})`,
+          role: "Visitor",
+          gate: "Pedestrian",
+          status: "visitor",
+          statusLabel: "Visitor In",
+          action: `Visiting ${office}`
+        });
+        updateStatsUI();
+        showToast(`${name} checked in (${passCode}) at ${timeIn}.`, "success");
+        e.target.reset();
+      });
+    }
+
+    function renderVisitors() {
+      const tbody = document.getElementById("visitorsTableBody");
+      if (!tbody) return;
+      const insideCount = state.visitorsLog.filter((v) => v.status === "inside").length;
+      state.stats.visitors = insideCount;
+      document.getElementById("activeVisitorsPill").textContent = insideCount;
+      document.getElementById("visitorTotalLabel").textContent = `${insideCount} Inside`;
+      updateStatsUI();
+
+      tbody.innerHTML = "";
+      if (state.visitorsLog.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">No visitors logged yet.</td></tr>`;
+        return;
+      }
+
+      state.visitorsLog.forEach((v) => {
+        const tr = document.createElement("tr");
+        const isInside = v.status === "inside";
+        tr.innerHTML = `
+          <td><code>${escapeHtml(v.code)}</code></td>
+          <td>
+            <strong>${escapeHtml(v.name)}</strong>
+            <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(v.idNum)}</div>
+          </td>
+          <td>
+            ${escapeHtml(v.office)}
+            <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(v.purpose)}</div>
+          </td>
+          <td style="font-variant-numeric:tabular-nums; white-space:nowrap;">${escapeHtml(v.timeIn)}</td>
+          <td style="font-variant-numeric:tabular-nums; white-space:nowrap;">${v.timeOut ? escapeHtml(v.timeOut) : "—"}</td>
+          <td><span class="badge ${isInside ? "visitor" : "granted"}">${isInside ? "Inside" : "Checked Out"}</span></td>
+          <td style="white-space:nowrap;">
+            ${isInside ? `<button type="button" class="btn-sm warn" onclick="checkoutVisitor('${escapeHtml(v.code)}')">Check Out</button>` : `<span style="font-size:0.74rem; color:var(--text-muted);">Done</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.checkoutVisitor = function (code) {
+      const visitor = state.visitorsLog.find((v) => v.code === code);
+      if (!visitor || visitor.status === "left") return;
+      const timeOut = getTimeStr();
+      visitor.timeOut = timeOut;
+      visitor.status = "left";
+      renderVisitors();
+      triggerPedestrian("granted", `VISITOR OUT: ${visitor.code}`);
+      addLogEntry({
+        name: `${visitor.name} (${visitor.code})`,
+        role: "Visitor",
+        gate: "Pedestrian",
+        status: "granted",
+        statusLabel: "Visitor Out",
+        action: `Left school at ${timeOut}`
+      });
+      showToast(`${visitor.name} checked out at ${timeOut}.`, "success");
+    };
+
+    // Seed initial realistic entries on load
+    (function seedData() {
+      const initialLogs = [
+        { name: "D. Twinomugisha (KHS-2026-005)", role: "Student (S.6)", gate: "Pedestrian", status: "granted", statusLabel: "Granted", action: "On-time check-in" },
+        { name: "School Bus (UBJ 412K)", role: "Fleet Vehicle", gate: "Vehicle Barrier", status: "granted", statusLabel: "Granted", action: "Morning drop-off" },
+        { name: "Ms. R. Kyomugisha (STF-018)", role: "Teacher", gate: "Pedestrian", status: "granted", statusLabel: "Granted", action: "Staff check-in" },
+        { name: "S. Niwagaba (KHS-2026-061)", role: "Student (S.3)", gate: "Pedestrian", status: "late", statusLabel: "Late", action: "Arrived after 08:00 AM" }
+      ];
+      initialLogs.reverse().forEach(addLogEntry);
+
+      addSmsAlert({
+        to: "0782 119 405",
+        student: "S. Niwagaba",
+        message: "Dear Parent, your child S. Niwagaba arrived LATE at Kigezi High School this morning. Logged via Smart Gate.",
+        isAlert: false
+      });
+
+      renderRegistry();
+      refreshRegisteredSelect();
+      refreshPermissionStudentSelect();
+      renderPermissions();
+      renderVisitors();
+    })();
+
+    // Toast Feedback Helper
+    function showToast(message, type = "") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast" + (type ? ` ${type}` : "");
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3400);
+    }
+
+    // Tab Switching
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${target}`).classList.add("active");
+      });
+    });
+
+    // Update Student Registry Dropdown inside Gate Simulator
+    function refreshRegisteredSelect() {
+      const sel = document.getElementById("registeredStudentSelect");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">-- Select a student from registry --</option>`;
+      state.students.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        const statusTag = s.status === "inactive" ? " [DEACTIVATED]" : "";
+        opt.textContent = `${s.id} — ${s.name} (${s.className}) • ${s.uid}${statusTag}`;
+        sel.appendChild(opt);
+      });
+      if (state.students.some((s) => s.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    // Scan Selected Registered Student at the Gate
+    function handleRegisteredStudentScan(isLate) {
+      const selId = document.getElementById("registeredStudentSelect").value;
+      if (!selId) {
+        showToast("Please select a registered student first.", "error");
+        return;
+      }
+      const student = state.students.find((s) => s.id === selId);
+      if (!student) return;
+
+      if (student.status === "inactive") {
+        if (state.manualOverride) {
+          triggerPedestrian("late", `BYPASS: ${student.id}`);
+          addLogEntry({
+            name: `${student.name} (${student.id})`,
+            role: `Student (${student.className})`,
+            gate: "Pedestrian",
+            status: "late",
+            statusLabel: "Override",
+            action: "Deactivated card bypassed by Guard"
+          });
+        } else {
+          state.stats.denied++;
+          triggerPedestrian("denied", "CARD DEACTIVATED");
+          addLogEntry({
+            name: `${student.name} (${student.id})`,
+            role: `Student (${student.className})`,
+            gate: "Pedestrian",
+            status: "denied",
+            statusLabel: "Denied",
+            action: `Lost/deactivated card (${student.uid})`
+          });
+          addSmsAlert({
+            to: "Duty Master",
+            student: student.name,
+            message: `ALERT: Deactivated card ${student.uid} (${student.name}) was scanned at the gate at ${getTimeStr()}.`,
+            isAlert: true
+          });
+        }
+        updateStatsUI();
+        return;
+      }
+
+      state.stats.present++;
+      if (isLate) {
+        state.stats.late++;
+        triggerPedestrian("late", `LATE: ${student.name.toUpperCase()}`);
+        addLogEntry({
+          name: `${student.name} (${student.id})`,
+          role: `Student (${student.className})`,
+          gate: "Pedestrian",
+          status: "late",
+          statusLabel: "Late",
+          action: `Card ${student.uid} — SMS sent`
+        });
+        addSmsAlert({
+          to: `${student.parentName || "Parent"} (${student.phone})`,
+          student: student.name,
+          message: `Dear ${student.parentName || "Parent"}, your child ${student.name} (${student.className}) arrived LATE at Kigezi High School at ${getTimeStr()}.`,
+          isAlert: false
+        });
+      } else {
+        triggerPedestrian("granted", `WELCOME ${student.name.toUpperCase()}`);
+        addLogEntry({
+          name: `${student.name} (${student.id})`,
+          role: `Student (${student.className})`,
+          gate: "Pedestrian",
+          status: "granted",
+          statusLabel: "Granted",
+          action: `On-time check-in (${student.uid})`
+        });
+      }
+      updateStatsUI();
+    }
+
+    document.getElementById("scanRegisteredOnTimeBtn").addEventListener("click", () => handleRegisteredStudentScan(false));
+    document.getElementById("scanRegisteredLateBtn").addEventListener("click", () => handleRegisteredStudentScan(true));
+
+    // Render Student Registry Table & Class Filter
+    function renderRegistry() {
+      const search = document.getElementById("studentSearchInput").value.trim().toLowerCase();
+      const classFilter = document.getElementById("studentClassFilter").value;
+      const statusFilter = document.getElementById("studentStatusFilter").value;
+
+      // Update dynamic class filter options
+      const classSel = document.getElementById("studentClassFilter");
+      const uniqueClasses = [...new Set(state.students.map((s) => s.className))].sort();
+      classSel.innerHTML = `<option value="ALL">All Classes</option>`;
+      uniqueClasses.forEach((cls) => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = cls;
+        classSel.appendChild(opt);
+      });
+      if (uniqueClasses.includes(classFilter)) classSel.value = classFilter;
+
+      const filtered = state.students.filter((s) => {
+        const matchesSearch =
+          !search ||
+          s.id.toLowerCase().includes(search) ||
+          s.name.toLowerCase().includes(search) ||
+          s.uid.toLowerCase().includes(search) ||
+          (s.parentName || "").toLowerCase().includes(search) ||
+          s.phone.toLowerCase().includes(search);
+        const matchesClass = classSel.value === "ALL" || s.className === classSel.value;
+        const matchesStatus = statusFilter === "ALL" || s.status === statusFilter;
+        return matchesSearch && matchesClass && matchesStatus;
+      });
+
+      const tbody = document.getElementById("registryTableBody");
+      tbody.innerHTML = "";
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">No students match your search/filter.</td></tr>`;
+      } else {
+        filtered.forEach((s) => {
+          const tr = document.createElement("tr");
+          const isActive = s.status === "active";
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(s.id)}</strong></td>
+            <td>${escapeHtml(s.name)}</td>
+            <td>${escapeHtml(s.className)}</td>
+            <td><code>${escapeHtml(s.uid)}</code></td>
+            <td>
+              <div style="font-weight: 600;">${escapeHtml(s.parentName || "—")}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(s.phone)}</div>
+            </td>
+            <td><span class="badge ${isActive ? "granted" : "denied"}">${isActive ? "Active" : "Deactivated"}</span></td>
+            <td style="white-space: nowrap; display: flex; gap: 6px;">
+              <button type="button" class="btn-sm ${isActive ? "warn" : "success"}" onclick="toggleStudentCard('${escapeHtml(s.id)}')">
+                ${isActive ? "Deactivate Card" : "Reactivate"}
+              </button>
+              <button type="button" class="btn-sm danger" onclick="removeStudent('${escapeHtml(s.id)}')">Remove</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("registryCountPill").textContent = state.students.length;
+      document.getElementById("registryTotalLabel").textContent = `${state.students.length} Total Students`;
+      refreshPermissionStudentSelect();
+      saveState();
+    }
+
+    document.getElementById("studentSearchInput").addEventListener("input", renderRegistry);
+    document.getElementById("studentClassFilter").addEventListener("change", renderRegistry);
+    document.getElementById("studentStatusFilter").addEventListener("change", renderRegistry);
+
+    window.toggleStudentCard = function (id) {
+      const student = state.students.find((s) => s.id === id);
+      if (!student) return;
+      student.status = student.status === "active" ? "inactive" : "active";
+      renderRegistry();
+      refreshRegisteredSelect();
+      showToast(
+        `${student.name}'s card (${student.uid}) is now ${student.status === "active" ? "ACTIVE" : "DEACTIVATED"}.`,
+        student.status === "active" ? "success" : ""
+      );
+    };
+
+    window.removeStudent = function (id) {
+      const student = state.students.find((s) => s.id === id);
+      state.students = state.students.filter((s) => s.id !== id);
+      renderRegistry();
+      refreshRegisteredSelect();
+      if (student) showToast(`Removed ${student.name} (${student.id}) from registry.`);
+    };
+
+    // Manual Single-Student Registration
+    document.getElementById("singleStudentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("regStudentId").value.trim().toUpperCase();
+      const className = document.getElementById("regStudentClass").value.trim();
+      const name = document.getElementById("regStudentName").value.trim();
+      const uid = document.getElementById("regStudentUid").value.trim().toUpperCase();
+      const parentName = document.getElementById("regParentName").value.trim();
+      const phone = document.getElementById("regParentPhone").value.trim();
+
+      if (state.students.some((s) => s.id.toUpperCase() === id)) {
+        showToast(`Student ID ${id} is already registered.`, "error");
+        return;
+      }
+      if (state.students.some((s) => s.uid.toUpperCase() === uid)) {
+        showToast(`Card UID ${uid} is already assigned to another student.`, "error");
+        return;
+      }
+
+      state.students.unshift({ id, name, className, uid, parentName, phone, status: "active" });
+      renderRegistry();
+      refreshRegisteredSelect();
+      e.target.reset();
+      showToast(`Registered ${name} (${id}) — ready to scan at gate!`, "success");
+    });
+
+    // Download Sample CSV Template
+    document.getElementById("downloadTemplateBtn").addEventListener("click", () => {
+      const csvContent = [
+        "Student ID,Full Name,Class/Stream,Card/RFID UID,Parent Name,Parent Phone",
+        "KHS-2026-201,Grace Akankwasa,S.4 East,UID-9012,Mr. John Akankwasa,0772 300 411",
+        "KHS-2026-202,Samuel Tumwesigye,S.3 North,UID-9013,Mrs. Mary Tumwesigye,0782 511 904",
+        "KHS-2026-203,Esther Nabukenya,S.5 Science,UID-9014,Mr. David Nabukenya,0752 440 882"
+      ].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kigezi_high_school_students_template.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Sample CSV template downloaded.", "success");
+    });
+
+    // Parse CSV / TSV Text
+    function parseImportText(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+      if (lines.length === 0) return [];
+
+      // Skip header row if detected
+      const firstLower = lines[0].toLowerCase();
+      const startIndex =
+        firstLower.includes("student id") || firstLower.includes("full name") || firstLower.includes("rfid")
+          ? 1
+          : 0;
+
+      const existingIds = new Set(state.students.map((s) => s.id.toUpperCase()));
+      const existingUids = new Set(state.students.map((s) => s.uid.toUpperCase()));
+      const batchIds = new Set();
+      const batchUids = new Set();
+
+      const parsed = [];
+      for (let i = startIndex; i < lines.length; i++) {
+        const line = lines[i];
+        const delimiter = line.includes("\t") ? "\t" : ",";
+        const cols = line.split(delimiter).map((c) => c.trim().replace(/^"|"$/g, ""));
+
+        const id = (cols[0] || "").toUpperCase();
+        const name = cols[1] || "";
+        const className = cols[2] || "Unassigned";
+        const uid = (cols[3] || "").toUpperCase();
+        const parentName = cols.length >= 6 ? cols[4] || "N/A" : "Parent / Guardian";
+        const phone = cols.length >= 6 ? cols[5] || "N/A" : cols[4] || "N/A";
+
+        let error = "";
+        if (!id || !name || !uid) {
+          error = "Missing required field";
+        } else if (existingIds.has(id)) {
+          error = "Already registered";
+        } else if (existingUids.has(uid)) {
+          error = "UID already assigned";
+        } else if (batchIds.has(id)) {
+          error = "Duplicate ID in batch";
+        } else if (batchUids.has(uid)) {
+          error = "Duplicate UID in batch";
+        }
+
+        if (!error) {
+          batchIds.add(id);
+          batchUids.add(uid);
+        }
+
+        parsed.push({ id, name, className, uid, parentName, phone, error });
+      }
+      return parsed;
+    }
+
+    function displayImportPreview(rows) {
+      state.pendingImportRows = rows;
+      const box = document.getElementById("importPreviewBox");
+      const body = document.getElementById("importPreviewBody");
+      const summary = document.getElementById("importSummaryText");
+      const confirmBtn = document.getElementById("confirmImportBtn");
+
+      if (rows.length === 0) {
+        box.classList.remove("visible");
+        showToast("No rows found to preview.", "error");
+        return;
+      }
+
+      const validCount = rows.filter((r) => !r.error).length;
+      const invalidCount = rows.length - validCount;
+      summary.innerHTML = `<strong>${validCount}</strong> valid row(s) ready • <span style="color: var(--danger);">${invalidCount} skipped due to issues</span>`;
+      confirmBtn.disabled = validCount === 0;
+      confirmBtn.style.opacity = validCount === 0 ? "0.5" : "1";
+
+      body.innerHTML = "";
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(r.id || "—")}</td>
+          <td>${escapeHtml(r.name || "—")}</td>
+          <td>${escapeHtml(r.className)}</td>
+          <td><code>${escapeHtml(r.uid || "—")}</code></td>
+          <td>${escapeHtml(r.parentName)}</td>
+          <td>${escapeHtml(r.phone)}</td>
+          <td><span class="badge ${r.error ? "denied" : "granted"}">${escapeHtml(r.error || "Valid")}</span></td>
+        `;
+        body.appendChild(tr);
+      });
+
+      box.classList.add("visible");
+    }
+
+    // Handle CSV File Upload
+    document.getElementById("csvFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target.result || "";
+        document.getElementById("bulkPasteArea").value = text;
+        const rows = parseImportText(text);
+        displayImportPreview(rows);
+      };
+      reader.readAsText(file);
+    });
+
+    // Handle Paste Preview Button
+    document.getElementById("previewImportBtn").addEventListener("click", () => {
+      const text = document.getElementById("bulkPasteArea").value;
+      const rows = parseImportText(text);
+      displayImportPreview(rows);
+    });
+
+    // Clear Import
+    document.getElementById("clearImportBtn").addEventListener("click", () => {
+      document.getElementById("csvFileInput").value = "";
+      document.getElementById("bulkPasteArea").value = "";
+      document.getElementById("importPreviewBox").classList.remove("visible");
+      state.pendingImportRows = [];
+    });
+
+    // Confirm & Import Valid Students
+    document.getElementById("confirmImportBtn").addEventListener("click", () => {
+      const validRows = state.pendingImportRows.filter((r) => !r.error);
+      if (validRows.length === 0) return;
+
+      validRows.forEach((r) => {
+        state.students.unshift({
+          id: r.id,
+          name: r.name,
+          className: r.className,
+          uid: r.uid,
+          parentName: r.parentName,
+          phone: r.phone,
+          status: "active"
+        });
+      });
+
+      renderRegistry();
+      refreshRegisteredSelect();
+      document.getElementById("csvFileInput").value = "";
+      document.getElementById("bulkPasteArea").value = "";
+      document.getElementById("importPreviewBox").classList.remove("visible");
+      state.pendingImportRows = [];
+
+      addLogEntry({
+        name: `Bulk Import (${validRows.length} students)`,
+        role: "Admin",
+        gate: "Registry",
+        status: "granted",
+        statusLabel: "Imported",
+        action: "Added from existing school records"
+      });
+      showToast(`Successfully imported ${validRows.length} student(s)! They are now ready to scan at the gate.`, "success");
+    });
+
+    // Format Ugandan phone number to international 256 format for WhatsApp / SMS
+    function formatUgPhone(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (digits.startsWith("256")) return digits;
+      if (digits.startsWith("0")) return "256" + digits.slice(1);
+      return digits;
+    }
+
+    function refreshPermissionStudentSelect() {
+      const sel = document.getElementById("permStudentSelect");
+      if (!sel) return;
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">-- Choose a registered student --</option>`;
+      state.students.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.name} (${s.className}) — Parent: ${s.parentName || "Parent"} (${s.phone})`;
+        sel.appendChild(opt);
+      });
+      if (state.students.some((s) => s.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function buildPermissionMessage(perm) {
+      return `Dear ${perm.parentName}, Kigezi High School has granted ${perm.studentName} (${perm.className}) permission to leave school for: ${perm.reason}. Expected return: ${perm.returnDate} at ${perm.returnTime}. Approved by: ${perm.approvedBy}.${perm.notes ? " Notes: " + perm.notes : ""} Pass: ${perm.code}.`;
+    }
+
+    function openWhatsappNotification(perm) {
+      const intlPhone = formatUgPhone(perm.parentPhone);
+      const msg = encodeURIComponent(buildPermissionMessage(perm));
+      window.open(`https://wa.me/${intlPhone}?text=${msg}`, "_blank");
+      addSmsAlert({
+        to: `WhatsApp • ${perm.parentPhone}`,
+        student: perm.studentName,
+        message: buildPermissionMessage(perm),
+        isAlert: false
+      });
+      showToast(`Opened WhatsApp message for ${perm.parentName}.`, "success");
+    }
+
+    function openSmsNotification(perm) {
+      const intlPhone = "+" + formatUgPhone(perm.parentPhone);
+      const msg = encodeURIComponent(buildPermissionMessage(perm));
+      window.open(`sms:${intlPhone}?body=${msg}`, "_self");
+      addSmsAlert({
+        to: `MTN/Airtel SMS • ${perm.parentPhone}`,
+        student: perm.studentName,
+        message: buildPermissionMessage(perm),
+        isAlert: false
+      });
+      showToast(`Opened phone SMS (MTN / Airtel) for ${perm.parentName}.`, "success");
+    }
+
+    function renderPermissions() {
+      const tbody = document.getElementById("permissionsTableBody");
+      const activeCount = state.permissions.filter((p) => p.status === "out").length;
+      document.getElementById("activePermissionsPill").textContent = activeCount;
+      document.getElementById("permTotalLabel").textContent = `${activeCount} Out`;
+      saveState();
+
+      tbody.innerHTML = "";
+      if (state.permissions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">No exit permissions issued yet.</td></tr>`;
+        return;
+      }
+
+      state.permissions.forEach((p) => {
+        const tr = document.createElement("tr");
+        const isOut = p.status === "out";
+        tr.innerHTML = `
+          <td><code>${escapeHtml(p.code)}</code></td>
+          <td><strong>${escapeHtml(p.studentName)}</strong><div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(p.className)}</div></td>
+          <td>${escapeHtml(p.reason)}</td>
+          <td style="white-space:nowrap;">${escapeHtml(p.returnDate)}<div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(p.returnTime)}</div></td>
+          <td><span class="badge ${isOut ? "late" : "granted"}">${isOut ? "Out" : "Returned"}</span></td>
+          <td style="white-space:nowrap; display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm success" onclick="notifyPermWhatsapp('${escapeHtml(p.code)}')">WhatsApp</button>
+            <button type="button" class="btn-sm warn" onclick="notifyPermSms('${escapeHtml(p.code)}')">SMS</button>
+            ${isOut ? `<button type="button" class="btn-sm" onclick="markPermissionReturned('${escapeHtml(p.code)}')">Mark Returned</button>` : ""}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.notifyPermWhatsapp = function (code) {
+      const perm = state.permissions.find((p) => p.code === code);
+      if (perm) openWhatsappNotification(perm);
+    };
+
+    window.notifyPermSms = function (code) {
+      const perm = state.permissions.find((p) => p.code === code);
+      if (perm) openSmsNotification(perm);
+    };
+
+    window.markPermissionReturned = function (code) {
+      const perm = state.permissions.find((p) => p.code === code);
+      if (!perm) return;
+      perm.status = "returned";
+      renderPermissions();
+      triggerPedestrian("granted", `RETURNED: ${perm.studentName.toUpperCase()}`);
+      addLogEntry({
+        name: `${perm.studentName} (${perm.code})`,
+        role: `Student (${perm.className})`,
+        gate: "Pedestrian",
+        status: "granted",
+        statusLabel: "Returned",
+        action: `Back from ${perm.reason}`
+      });
+      showToast(`${perm.studentName} marked as returned to school.`, "success");
+    };
+
+    document.getElementById("permissionForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const studentId = document.getElementById("permStudentSelect").value;
+      const student = state.students.find((s) => s.id === studentId);
+      if (!student) {
+        showToast("Please select a valid student.", "error");
+        return;
+      }
+
+      state.permissionCounter++;
+      const perm = {
+        code: `EX-${state.permissionCounter}`,
+        studentId: student.id,
+        studentName: student.name,
+        className: student.className,
+        parentName: student.parentName || "Parent / Guardian",
+        parentPhone: student.phone,
+        reason: document.getElementById("permReason").value,
+        approvedBy: document.getElementById("permApprovedBy").value.trim(),
+        returnDate: document.getElementById("permReturnDate").value,
+        returnTime: document.getElementById("permReturnTime").value,
+        notes: document.getElementById("permNotes").value.trim(),
+        status: "out"
+      };
+
+      state.permissions.unshift(perm);
+      state.lastSlip = perm;
+
+      document.getElementById("slipCode").textContent = perm.code;
+      document.getElementById("slipStudent").textContent = `${perm.studentName} (${perm.className})`;
+      document.getElementById("slipReason").textContent = perm.reason;
+      document.getElementById("slipReturn").textContent = `${perm.returnDate} at ${perm.returnTime}`;
+      document.getElementById("slipParent").textContent = `${perm.parentName} (${perm.parentPhone})`;
+      document.getElementById("slipApprovedBy").textContent = perm.approvedBy;
+      document.getElementById("permSlipPreview").classList.add("visible");
+
+      renderPermissions();
+      triggerPedestrian("granted", `EXIT PASS: ${perm.code}`);
+      addLogEntry({
+        name: `${perm.studentName} (${perm.code})`,
+        role: `Student (${perm.className})`,
+        gate: "Pedestrian",
+        status: "late",
+        statusLabel: "Exit Pass",
+        action: `${perm.reason} — return ${perm.returnDate}`
+      });
+      showToast(`Exit pass ${perm.code} created for ${perm.studentName}!`, "success");
+    });
+
+    document.getElementById("sendWhatsappBtn").addEventListener("click", () => {
+      if (state.lastSlip) openWhatsappNotification(state.lastSlip);
+    });
+
+    document.getElementById("sendSmsBtn").addEventListener("click", () => {
+      if (state.lastSlip) openSmsNotification(state.lastSlip);
+    });
+
+    // Print Digital Exit Pass
+    function printExitPass(perm) {
+      if (!perm) return;
+      const win = window.open("", "_blank", "width=460,height=520");
+      if (!win) {
+        showToast("Please allow pop-ups to print the exit pass.", "error");
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Exit Pass - ${escapeHtml(perm.code)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 24px; color: #16241d; }
+            .slip { border: 2px dashed #174931; border-radius: 10px; padding: 18px; max-width: 360px; margin: 0 auto; }
+            .head { text-align: center; border-bottom: 2px solid #d4a017; padding-bottom: 10px; margin-bottom: 14px; }
+            .head h2 { margin: 0; font-size: 16px; color: #0e2f20; }
+            .head p { margin: 3px 0 0; font-size: 12px; color: #55695f; }
+            .code { display: inline-block; background: #0e2f20; color: #f3c64f; font-family: monospace; font-weight: bold; padding: 3px 10px; border-radius: 4px; margin-top: 6px; }
+            .row { margin: 8px 0; font-size: 13px; }
+            .sigs { display: flex; justify-content: space-between; margin-top: 32px; font-size: 11px; text-align: center; }
+            .sig-line { width: 45%; border-top: 1px solid #333; padding-top: 4px; }
+          </style>
+        </head>
+        <body onload="window.print();">
+          <div class="slip">
+            <div class="head">
+              <h2>KIGEZI HIGH SCHOOL</h2>
+              <p>OFFICIAL STUDENT EXIT GATE PASS</p>
+              <div class="code">${escapeHtml(perm.code)}</div>
+            </div>
+            <div class="row"><strong>Student:</strong> ${escapeHtml(perm.studentName)} (${escapeHtml(perm.className)})</div>
+            <div class="row"><strong>Reason:</strong> ${escapeHtml(perm.reason)}</div>
+            <div class="row"><strong>Return By:</strong> ${escapeHtml(perm.returnDate)} at ${escapeHtml(perm.returnTime)}</div>
+            <div class="row"><strong>Parent:</strong> ${escapeHtml(perm.parentName)} (${escapeHtml(perm.parentPhone)})</div>
+            <div class="row"><strong>Approved By:</strong> ${escapeHtml(perm.approvedBy)}</div>
+            ${perm.notes ? `<div class="row"><strong>Notes:</strong> ${escapeHtml(perm.notes)}</div>` : ""}
+            <div class="sigs">
+              <div class="sig-line">Duty Master / Admin</div>
+              <div class="sig-line">Gate Security Guard</div>
+            </div>
+          </div>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    document.getElementById("printPassBtn").addEventListener("click", () => {
+      if (state.lastSlip) printExitPass(state.lastSlip);
+    });
+
+    // Staff Login & Lock Screen
+    const loginOverlay = document.getElementById("loginOverlay");
+    const loginForm = document.getElementById("loginForm");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const LOGIN_SESSION_KEY = "kigezi_smart_gate_unlocked";
+
+    if (sessionStorage.getItem(LOGIN_SESSION_KEY) === "true") {
+      loginOverlay.classList.add("hidden");
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = document.getElementById("loginRole").value;
+      const pin = document.getElementById("loginPin").value.trim();
+      if (pin === "1234") {
+        sessionStorage.setItem(LOGIN_SESSION_KEY, "true");
+        loginOverlay.classList.add("hidden");
+        document.getElementById("loginPin").value = "";
+        showToast(`Welcome, ${role}. Dashboard unlocked.`, "success");
+      } else {
+        showToast("Incorrect PIN. Default demo PIN is 1234.", "error");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(LOGIN_SESSION_KEY);
+      loginOverlay.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
